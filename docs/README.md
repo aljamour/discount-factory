@@ -1,2 +1,2 @@
-﻿# Docs
-Spec-skabelon, AI-prompt og rapportmateriale.
+﻿# Discount Factory
+To be continued...
