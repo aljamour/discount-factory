@@ -1,6 +1,9 @@
 # Prompt til AI-trinnet i n8n (Refine)
 
-Model: `gpt-oss:20b` via Ollama. Temperatur: `0.2` (lav, så svarene bliver ensartede).
+Model: `gpt-oss:20b` via Ollama. Indstillinger (sat i n8n-noden "Find opgaver"):
+- `temperature: 0.2`: lav, så svarene bliver ensartede.
+- `num_ctx: 16384`: Ollamas standard er 4096 tokens. Prompt, tankegang og svar fyldte mere, og så kom svaret tomt tilbage.
+- `think: "low"`: modellen tænker kortere. Hurtigere (ca. 100 sek. mod 250) og uden tab af kvalitet i test.
 
 Prompten består af to dele:
 - **System-prompt**: fast. Fortæller modellen hvem den er og hvilke regler der gælder.
@@ -64,8 +67,9 @@ BESKRIVELSE FRA MENNESKET:
 DINE TIDLIGERE SPØRGSMÅL (tom første gang):
 {{ afsnittet "Åbne spørgsmål" fra fabrikkens seneste kommentar }}
 
-SVAR FRA MENNESKET (tom første gang). Alt her SKAL stå i specifikationen:
-{{ menneskets kommentarer efter fabrikkens seneste kommentar }}
+ALLE SVAR FRA MENNESKET, ældste først (tom første gang). Alt her SKAL stå i specifikationen.
+Siger et senere svar noget andet end et tidligere, gælder det senere:
+{{ alle menneskets kommentarer på issuet }}
 
 HUSK: Skriv på dansk. Start dit svar med "## Mål". Slut med én linje, der starter med "Anbefaling:".
 ```
@@ -75,6 +79,8 @@ når der var meget tekst i beskeden (version 4 i `docs/prompt-log.md`).
 
 Den tidligere specifikation sendes bevidst ikke med. I test kopierede modellen den ordret
 og ignorerede svarene (se `docs/prompt-log.md`, version 3).
+Til gengæld sendes ALLE menneskets kommentarer, ikke kun de nyeste. Ellers gik svar fra
+tidligere runder tabt i tredje runde (version 6).
 
 ---
 
