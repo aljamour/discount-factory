@@ -197,3 +197,71 @@ Ingen
 Anbefaling: Klar til godkendelse
 
 </details>
+
+---
+
+# Tredje runde: nyt svar efter en godkendelsesklar spec (issue #5, 2026-12-09)
+
+**Input:** menneskets fire svar fordelt over to runder. Det nyeste svar er "priser i kroner med to decimaler".
+
+## Version 5 i n8n (rigtig kørsel)
+
+**Problem:** kun det nyeste svar kom med. Felterne blev `id, name, category` (kategori var fravalgt), og `sample_offers.json` forsvandt.
+**Årsag:** n8n sendte kun kommentarer skrevet *efter* fabrikkens seneste spec, og den gamle spec sendes ikke længere. Beslutninger fra tidligere runder gik tabt.
+
+## Version 6 (ca. 250-290 sek.)
+
+**Ændring:** alle menneskets kommentarer på issuet sendes med, ældste først. Et senere svar går forud for et tidligere.
+**Problem:** svaret kom helt tomt eller afkortet tilbage. Ollama svarede `done_reason: "length"`: 1.499 tokens prompt + 2.597 tokens tankegang og svar = 4.096, som er Ollamas standard-kontekstvindue.
+Modellen skrev hele spec'en i sin tankegang og løb tør for plads, før det rigtige svar.
+
+## Version 7 (ca. 95 sek.)
+
+**Ændring:** `num_ctx: 16384` og `think: "low"`.
+**Resultat:** `done_reason: "stop"`, 636 tokens svar. Alle fire svar står i spec'en, kategori er udelukket, og der er to nye relevante spørgsmål (datoformat, prisvalidering).
+**Stadig svagt:** overskriften "## Råd" mangler (kun anbefalingslinjen), og Afhængigheder er stadig "Ingen".
+
+<details><summary>Output version 7</summary>
+
+
+## Mål
+Byg en datamodel for tilbud, der kan repræsenteres i hukommelsen, samt eksempeldata i JSON-format til test.
+
+## Hvorfor
+Det giver udviklerne en fælles struktur til at håndtere tilbud, hvilket gør det nemt at skrive funktioner til filtrering, sortering og beregning af priser.
+
+## Afgrænsning
+- Ingen database eller vedvarende lagring.
+- Ingen netværkskald eller API-integration.
+- Ingen brugergrænseflade eller indkøbslistefunktion.
+- Ingen kategorisering af produkter; kun de felter, der er specificeret.
+
+## Afhængigheder
+Ingen
+
+## Input og output
+- **Input:** JSON-fil `app/data/sample_offers.json` med mindst 30 tilbud fra mindst 3 butikker (Netto, Rema 1000, Lidl).
+- **Output:** En liste af Python-objekter, der repræsenterer hvert tilbud med felterne: `product`, `store`, `price`, `unit`, `valid_from`, `valid_to`.
+
+## Acceptkriterier
+- [ ] Modellen kan indlæses fra JSON og konverteres til Python-objekter uden fejl.
+- [ ] Hvert tilbudsobjekt har de korrekte datatyper (str, float, str, str, date, date).
+- [ ] Priser er repræsenteret som float med to decimaler.
+- [ ] Eksempeldata indeholder mindst 30 tilbud fra mindst 3 forskellige butikker.
+
+## Tekniske rammer
+- Sprog: Python 3
+- Kode ligger i `app/`, tests i `app/tests/` og køres med `pytest`
+- Ingen nye eksterne biblioteker uden at det står her
+- Ingen netværkskald i tests (brug eksempeldata)
+
+## Størrelse
+S
+
+## Åbne spørgsmål
+- Hvordan skal datoformatet for `valid_from` og `valid_to` angives i JSON (f.eks. "YYYY-MM-DD")?
+- Skal der være nogen validering af prisformatet (f.eks. kun to decimaler) ved indlæsning, eller er det tilgængeligt som float?
+
+Anbefaling: Besvar de åbne spørgsmål først
+
+</details>
