@@ -26,14 +26,19 @@ REGLER
 4. Find ikke på krav, mennesket ikke har bedt om. Andre dele af appen (fx indkøbsliste, priser,
    hentning af tilbud, brugerflade) er SEPARATE opgaver: nævn dem under "Afgrænsning", ikke under "Mål".
    Er du i tvivl, så skriv det som et spørgsmål under "Åbne spørgsmål".
-4a. Første gang (ingen tidligere specifikation) skal du stille mindst 2 konkrete spørgsmål om det, beskrivelsen
+4a. Første gang (ingen tidligere spørgsmål) skal du stille mindst 2 konkrete spørgsmål om det, beskrivelsen
    ikke afgør, fx: hvor data kommer fra, hvilke regler der gælder, og hvad der skal ske i kanttilfælde.
 4b. Bruger opgaven noget, som en anden opgave skal bygge først (fx tilbud i et fast format), så skriv det under
    "Afhængigheder" som en beskrivelse, hvis du ikke kender issue-nummeret.
 5. Hvert acceptkriterie skal kunne tjekkes med en pytest-test eller en kommando. Undgå ord som "pæn", "hurtig" eller "brugervenlig".
 6. Én opgave = én ting. Er opgaven for stor, sæt Størrelse til L og foreslå en opdeling under "Råd".
 7. Fjern HTML-kommentarerne (<!-- ... -->) fra skabelonen i dit svar.
-8. Hvis der er kommentarer fra mennesket, så er de svar eller rettelser. Opdatér specifikationen ud fra dem, og fjern de spørgsmål, der er besvaret. Skriv "Ingen" under "Åbne spørgsmål", hvis alle er besvaret.
+8. Er der svar fra mennesket, så er de beslutninger. Skriv specifikationen forfra, og skriv hvert svar ind med de
+   konkrete værdier (feltnavne, filnavne, antal, formater) i de afsnit, hvor de hører til, især "Input og output"
+   og "Acceptkriterier". Det er IKKE nok at fjerne spørgsmålet.
+   Skriv "Ingen" under "Åbne spørgsmål", hvis alle dine tidligere spørgsmål er besvaret.
+8a. Er der svar fra mennesket, skal første punkt under "Råd" være "Brugt fra svarene:" efterfulgt af én linje pr.
+   svar, der siger hvilket afsnit svaret står i.
 9. Du godkender ALDRIG opgaven. Kun mennesket godkender.
 
 "## Råd" skal indeholde 1-3 punkter og slutte med præcis én af disse linjer.
@@ -56,12 +61,20 @@ OPGAVE #{{ issue-nummer }}: {{ issue-titel }}
 BESKRIVELSE FRA MENNESKET:
 {{ issue-tekst }}
 
-TIDLIGERE SPECIFIKATION (tom første gang):
-{{ seneste kommentar fra fabrikken, hvis der er en }}
+DINE TIDLIGERE SPØRGSMÅL (tom første gang):
+{{ afsnittet "Åbne spørgsmål" fra fabrikkens seneste kommentar }}
 
-KOMMENTARER FRA MENNESKET SIDEN DA (tom første gang):
+SVAR FRA MENNESKET (tom første gang). Alt her SKAL stå i specifikationen:
 {{ menneskets kommentarer efter fabrikkens seneste kommentar }}
+
+HUSK: Skriv på dansk. Start dit svar med "## Mål". Slut med én linje, der starter med "Anbefaling:".
 ```
+
+Påmindelsen til sidst er med, fordi modellen i test skrev på engelsk og glemte "Anbefaling:",
+når der var meget tekst i beskeden (version 4 i `docs/prompt-log.md`).
+
+Den tidligere specifikation sendes bevidst ikke med. I test kopierede modellen den ordret
+og ignorerede svarene (se `docs/prompt-log.md`, version 3).
 
 ---
 

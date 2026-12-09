@@ -119,3 +119,81 @@ M
 - Anbefaling: Besvar de åbne spørgsmål først
 
 </details>
+
+---
+
+# Anden runde: svar fra mennesket (issue #5, 2026-12-09)
+
+**Input:** fabrikkens spec v2 med to åbne spørgsmål + menneskets svar
+(felter `product, store, price, unit, valid_from, valid_to`; `app/data/sample_offers.json` med mindst 30 tilbud fra 3 butikker; kun i hukommelsen).
+
+## Version 2 i n8n (rigtig kørsel)
+
+**Problem:** spec'en var ordret den samme som før. Spørgsmålene blev fjernet, og anbefalingen blev "Klar til godkendelse", men ingen af svarene stod i spec'en.
+Mennesket ville have godkendt en spec uden sine egne beslutninger. n8n-delen var korrekt: svaret var med i beskeden til modellen.
+
+## Version 3 (ca. 210 sek.)
+
+**Ændring:** regel 8 skærpet ("Du SKAL skrive hvert svar ind ... Det er IKKE nok at fjerne spørgsmålet") og regel 8a: "Ændret siden sidst".
+
+**Problem:** stadig ordret samme spec, men nu med en ændringsliste, der påstod, at svarene var tilføjet. Modellen beskrev ændringer, den ikke havde lavet.
+
+## Version 4 (ca. 260 sek.)
+
+**Ændring:** den gamle spec sendes ikke længere med. Modellen får kun sine tidligere spørgsmål og menneskets svar og skriver forfra.
+
+**Resultat:** svarene stod nu i spec'en, men teksten var på engelsk, startede med "# Spec-skabelon", og "Anbefaling:" manglede.
+
+## Version 5 (ca. 125 sek.)
+
+**Ændring:** en kort påmindelse sidst i bruger-beskeden: dansk, start med "## Mål", slut med "Anbefaling:".
+
+**Resultat:** dansk, alle tre svar står i "Input og output" og "Acceptkriterier", og anbefalingen er korrekt.
+**Stadig svagt:** "Brugt fra svarene:" (regel 8a) blev ikke skrevet, og Afhængigheder er stadig "Ingen".
+
+<details><summary>Output version 5</summary>
+
+
+## Mål
+Bygge en datamodel for tilbud og levere eksempeldata til test.
+
+## Hvorfor
+Giver en struktureret repræsentation af tilbud, som kan bruges til senere funktioner som planlægning og beregning.
+
+## Afgrænsning
+- Ingen databaseintegration  
+- Ingen netværkskald  
+- Ingen UI eller API  
+- Ingen kategorier eller andre felter end specificeret  
+- Ingen beregning af rabatter eller priser  
+
+## Afhængigheder
+Ingen
+
+## Input og output
+- **Input:** JSON-fil `app/data/sample_offers.json` med mindst 30 tilbud.  
+- **Output:** Liste af `Offer` dataclass‑objekter.
+
+## Acceptkriterier
+- [ ] `load_offers()` returnerer en liste med mindst 30 `Offer` objekter.  
+- [ ] Hvert `Offer` har de felter: `product`, `store`, `price`, `unit`, `valid_from`, `valid_to`.  
+- [ ] `valid_from` og `valid_to` er `datetime.date` objekter og kan konverteres fra ISO‑formatte strenge.  
+- [ ] Der er mindst 3 forskellige butikker i dataene (Netto, Rema 1000, Lidl).
+
+## Tekniske rammer
+- Sprog: Python 3  
+- Kode ligger i `app/`, tests i `app/tests/` og køres med `pytest`  
+- Ingen nye eksterne biblioteker uden at det står her  
+- Ingen netværkskald i tests (brug eksempeldata)  
+- Brug `dataclasses` og `datetime` fra standardbiblioteket
+
+## Størrelse
+M
+
+## Åbne spørgsmål
+Ingen
+
+## Råd
+Anbefaling: Klar til godkendelse
+
+</details>
