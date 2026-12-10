@@ -1,0 +1,254 @@
+{
+  "name": "2 - Start",
+  "nodes": [
+    {
+      "id": "trigger",
+      "name": "Hver 2. minut",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hent-agent-prompt",
+      "name": "Hent agent-prompt",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "executeOnce": true,
+      "parameters": {
+        "url": "https://raw.githubusercontent.com/aljamour/discount-factory/main/docs/agent-prompt.md",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "hent-issues",
+      "name": "Hent issues",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.github.com/repos/aljamour/discount-factory/issues",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {},
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "state",
+              "value": "open"
+            },
+            {
+              "name": "per_page",
+              "value": "100"
+            }
+          ]
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "vaelg-opgave",
+      "name": "Vælg opgave",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Vælg opgave: finder den ældste godkendte opgave, men kun hvis ingen anden er i gang.\nconst issues = $('Hent issues').all().map(i => i.json).filter(i => i.number && !i.pull_request);\nconst has = (issue, name) => (issue.labels || []).some(l => l.name === name);\n\n// Én opgave ad gangen: står noget allerede i Building, starter vi ikke en ny.\nconst building = issues.filter(i => has(i, 'Building'));\nif (building.length > 0) return [];\n\n// Ældste godkendte opgave først (laveste issue-nummer).\nconst approved = issues.filter(i => has(i, 'Approved')).sort((a, b) => a.number - b.number);\nif (approved.length === 0) return [];\n\nconst issue = approved[0];\nreturn [{ json: { number: issue.number, title: issue.title, body: issue.body || '' } }];\n"
+      }
+    },
+    {
+      "id": "hent-kommentarer",
+      "name": "Hent kommentarer",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.github.com/repos/aljamour/discount-factory/issues/{{ $json.number }}/comments",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {},
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "per_page",
+              "value": "100"
+            }
+          ]
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "byg-agent-prompt",
+      "name": "Byg agent-prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Byg agent-prompt: henter den godkendte spec og sætter den ind i skabelonen fra docs/agent-prompt.md.\nconst REFINE = '<!-- factory:refine -->';\nconst START = '<!-- factory:start -->';\nconst { number, title, body } = $('Vælg opgave').first().json;\n\n// Skabelonen er den første ```text-blok i docs/agent-prompt.md.\nconst md = $('Hent agent-prompt').first().json.data;\nconst block = md.match(/```text\\r?\\n([\\s\\S]*?)```/);\nif (!block) throw new Error('Fandt ingen skabelon i docs/agent-prompt.md');\n\n// Den godkendte spec er fabrikkens seneste Refine-kommentar.\nconst comments = $('Hent kommentarer').all().map(i => i.json).filter(c => c.id)\n  .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));\nconst lastSpec = comments.filter(c => c.body.includes(REFINE)).at(-1);\nconst spec = lastSpec\n  ? lastSpec.body.replace(REFINE, '').replace(/\\*\\*Forfinet af fabrikken[^\\n]*\\n/, '').trim()\n  : body; // ingen spec: brug issuets egen tekst\n\nconst agentPrompt = block[1]\n  .replaceAll('{{NUMMER}}', String(number))\n  .replaceAll('{{TITEL}}', title)\n  .replace('{{SPEC}}', spec)\n  .trim();\n\nconst commentBody =\n`${START}\n**Opgaven er sat til Building.** Start coding agenten i hånden (Basic A):\n\n1. Åbn en terminal i repoet og kør \\`claude\\`\n2. Kopiér prompten nedenfor ind\n3. Svar på agentens spørgsmål direkte i Claude Code\n4. Når PR'en er oprettet, sætter workflow 3 opgaven til \\`Your QA\\`\n\n<details><summary>Prompt til agenten</summary>\n\n\\`\\`\\`text\n${agentPrompt}\n\\`\\`\\`\n</details>`;\n\nreturn [{ json: { number, title, agentPrompt, commentBody, specFound: Boolean(lastSpec) } }];\n"
+      }
+    },
+    {
+      "id": "saet-building",
+      "name": "Sæt Building",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://api.github.com/repos/aljamour/discount-factory/issues/{{ $('Byg agent-prompt').item.json.number }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ labels: ['Building'] }) }}"
+      }
+    },
+    {
+      "id": "skriv-startkommentar",
+      "name": "Skriv startkommentar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.github.com/repos/aljamour/discount-factory/issues/{{ $('Byg agent-prompt').item.json.number }}/comments",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ body: $('Byg agent-prompt').item.json.commentBody }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Hver 2. minut": {
+      "main": [
+        [
+          {
+            "node": "Hent agent-prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hent agent-prompt": {
+      "main": [
+        [
+          {
+            "node": "Hent issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hent issues": {
+      "main": [
+        [
+          {
+            "node": "Vælg opgave",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vælg opgave": {
+      "main": [
+        [
+          {
+            "node": "Hent kommentarer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hent kommentarer": {
+      "main": [
+        [
+          {
+            "node": "Byg agent-prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Byg agent-prompt": {
+      "main": [
+        [
+          {
+            "node": "Sæt Building",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sæt Building": {
+      "main": [
+        [
+          {
+            "node": "Skriv startkommentar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}
