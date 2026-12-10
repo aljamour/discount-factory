@@ -184,7 +184,7 @@
     "valid_to": "2026-12-13"
   },
   {
-    "product": "Pålæg",
+    "product": "Kyllingepålæg",
     "store": "Lidl",
     "price": 18.75,
     "unit": "pk",
@@ -192,9 +192,9 @@
     "valid_to": "2026-12-20"
   },
   {
-    "product": "Svinemørbrad",
+    "product": "Oksefilet",
     "store": "Føtex",
-    "price": 99.95,
+    "price": 199.95,
     "unit": "kg",
     "valid_from": "2026-12-07",
     "valid_to": "2026-12-13"
