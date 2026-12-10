@@ -39,6 +39,7 @@ Alle senere dele (ugeplan, indkøbsliste, priser) skal bruge tilbud i det samme 
 - Kode ligger i `app/`, tests i `app/tests/` og køres med `pytest`
 - Ingen nye eksterne biblioteker uden at det står her
 - Ingen netværkskald i tests (brug eksempeldata)
+- Halal: ingen svinekød, ingen alkohol, intet gelatine uden halal-certifikat, og kød og pålæg kun med halal-certifikat. Er det uklart, regnes varen som ikke halal
 - Brug `dataclasses` fra standardbiblioteket
 
 ## Størrelse
