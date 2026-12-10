@@ -124,7 +124,27 @@
         0
       ],
       "parameters": {
-        "jsCode": "// Byg agent-prompt: henter den godkendte spec og sætter den ind i skabelonen fra docs/agent-prompt.md.\nconst REFINE = '<!-- factory:refine -->';\nconst START = '<!-- factory:start -->';\nconst { number, title, body } = $('Vælg opgave').first().json;\n\n// Skabelonen er den første ```text-blok i docs/agent-prompt.md.\nconst md = $('Hent agent-prompt').first().json.data;\nconst block = md.match(/```text\\r?\\n([\\s\\S]*?)```/);\nif (!block) throw new Error('Fandt ingen skabelon i docs/agent-prompt.md');\n\n// Den godkendte spec er fabrikkens seneste Refine-kommentar.\nconst comments = $('Hent kommentarer').all().map(i => i.json).filter(c => c.id)\n  .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));\nconst lastSpec = comments.filter(c => c.body.includes(REFINE)).at(-1);\nconst spec = lastSpec\n  ? lastSpec.body.replace(REFINE, '').replace(/\\*\\*Forfinet af fabrikken[^\\n]*\\n/, '').trim()\n  : body; // ingen spec: brug issuets egen tekst\n\nconst agentPrompt = block[1]\n  .replaceAll('{{NUMMER}}', String(number))\n  .replaceAll('{{TITEL}}', title)\n  .replace('{{SPEC}}', spec)\n  .trim();\n\nconst commentBody =\n`${START}\n**Opgaven er sat til Building.** Start coding agenten i hånden (Basic A):\n\n1. Åbn en terminal i repoet og kør \\`claude\\`\n2. Kopiér prompten nedenfor ind\n3. Svar på agentens spørgsmål direkte i Claude Code\n4. Når PR'en er oprettet, sætter workflow 3 opgaven til \\`Your QA\\`\n\n<details><summary>Prompt til agenten</summary>\n\n\\`\\`\\`text\n${agentPrompt}\n\\`\\`\\`\n</details>`;\n\nreturn [{ json: { number, title, agentPrompt, commentBody, specFound: Boolean(lastSpec) } }];\n"
+        "jsCode": "// Byg agent-prompt: henter den godkendte spec og eventuelle spørgsmål/svar og sætter dem ind i skabelonen fra docs/agent-prompt.md.\nconst FACTORY = '<!-- factory:';\nconst REFINE = '<!-- factory:refine -->';\nconst QUESTION = '<!-- factory:question -->';\nconst START = '<!-- factory:start -->';\nconst { number, title, body } = $('Vælg opgave').first().json;\n\n// Skabelonen er den første ```text-blok i docs/agent-prompt.md.\nconst md = $('Hent agent-prompt').first().json.data;\nconst block = md.match(/```text\\r?\\n([\\s\\S]*?)```/);\nif (!block) throw new Error('Fandt ingen skabelon i docs/agent-prompt.md');\n\n// Den godkendte spec er fabrikkens seneste Refine-kommentar.\nconst comments = $('Hent kommentarer').all().map(i => i.json).filter(c => c.id)\n  .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));\nconst lastSpec = comments.filter(c => c.body.includes(REFINE)).at(-1);\nconst spec = lastSpec\n  ? lastSpec.body.replace(REFINE, '').replace(/\\*\\*Forfinet af fabrikken[^\\n]*\\n/, '').trim()\n  : body; // ingen spec: brug issuets egen tekst\n\n// Spørgsmål fra agenten og menneskets svar efter spec'en (Basic B: Waiting for you -> Approved).\nconst after = lastSpec ? comments.filter(c => new Date(c.created_at) > new Date(lastSpec.created_at)) : comments;\nconst qa = after\n  .filter(c => c.body.includes(QUESTION) || !c.body.includes(FACTORY))\n  .map(c => c.body.includes(QUESTION)\n    ? 'Agenten spurgte: ' + c.body.replace(QUESTION, '').replace(/\\*\\*Agenten har et spørgsmål[^\\n]*\\n/, '').trim()\n    : 'Mennesket svarede: ' + c.body.trim());\nconst svar = qa.length ? qa.join('\\n\\n') : 'Ingen.';\n\nconst agentPrompt = block[1]\n  .replaceAll('{{NUMMER}}', String(number))\n  .replaceAll('{{TITEL}}', title)\n  .replace('{{SPEC}}', () => spec)\n  .replace('{{SVAR}}', () => svar)\n  .trim();\n\nconst commentBody =\n`${START}\n**Opgaven er sat til Building.** Runneren har startet coding agenten på branchen \\`issue-${number}\\`.\n\n- Er agenten færdig, opretter workflow 4 en pull request og sætter \\`Your QA\\`.\n- Har agenten et spørgsmål, postes det her, og opgaven sættes til \\`Waiting for you\\`.\n- Fejler agenten eller kører den over 30 minutter, sættes \\`Stuck\\`.\n\n<details><summary>Prompt til agenten</summary>\n\n\\`\\`\\`text\n${agentPrompt}\n\\`\\`\\`\n</details>`;\n\nreturn [{ json: { number, title, agentPrompt, commentBody, specFound: Boolean(lastSpec), answers: qa.length } }];\n"
+      }
+    },
+    {
+      "id": "send-til-runner",
+      "name": "Send til runner",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8765/tasks",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: $json.number, title: $json.title, prompt: $json.agentPrompt }) }}",
+        "options": {
+          "timeout": 10000
+        }
       }
     },
     {
@@ -133,7 +153,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1320,
+        1540,
         0
       ],
       "parameters": {
@@ -153,7 +173,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1540,
+        1760,
         0
       ],
       "parameters": {
@@ -225,6 +245,17 @@
       ]
     },
     "Byg agent-prompt": {
+      "main": [
+        [
+          {
+            "node": "Send til runner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send til runner": {
       "main": [
         [
           {

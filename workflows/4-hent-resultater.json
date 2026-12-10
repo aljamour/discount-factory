@@ -1,0 +1,254 @@
+{
+  "name": "4 - Hent resultater",
+  "nodes": [
+    {
+      "id": "trigger",
+      "name": "Hvert minut",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hent-resultater",
+      "name": "Hent resultater",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "url": "http://host.docker.internal:8765/results",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "forbered",
+      "name": "Forbered",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Forbered: oversætter runnerens resultat til label, kommentar og (ved done) en pull request.\nconst out = [];\nfor (const item of $input.all()) {\n  const r = item.json;\n  if (!r.number || !r.status) continue; // tomt svar fra runneren\n  const n = r.number;\n  let label, commentBody;\n  if (r.status === 'done') {\n    label = 'Your QA';\n    commentBody = `<!-- factory:result -->\\n**Agenten er færdig.** Fabrikken har oprettet en pull request fra \\`${r.branch}\\`. Opgaven venter på dit review.`;\n  } else if (r.status === 'question') {\n    label = 'Waiting for you';\n    commentBody = `<!-- factory:question -->\\n**Agenten har et spørgsmål.** Svar i en kommentar, så starter agenten igen med dit svar.\\n\\n${r.message}`;\n  } else {\n    label = 'Stuck';\n    commentBody = `<!-- factory:result -->\\n**Agenten sidder fast.**\\n\\n${r.message || 'Ingen forklaring.'}\\n\\nRet opgaven og sæt den til \\`Approved\\` igen, eller luk den.`;\n  }\n  const prBody = `${r.summary || 'Ingen opsummering fra agenten.'}\\n\\nCloses #${n}`;\n  out.push({ json: { number: n, status: r.status, label, commentBody,\n    pr: { title: `#${n}: ${r.title}`, head: r.branch, base: 'main', body: prBody } } });\n}\nreturn out;\n"
+      }
+    },
+    {
+      "id": "er-faerdig",
+      "name": "Er færdig?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "status-done",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "done",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "opret-pr",
+      "name": "Opret PR",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        -120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.github.com/repos/aljamour/discount-factory/pulls",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Forbered').item.json.pr) }}"
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "saet-label",
+      "name": "Sæt label",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://api.github.com/repos/aljamour/discount-factory/issues/{{ $('Forbered').item.json.number }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ labels: [$('Forbered').item.json.label] }) }}"
+      }
+    },
+    {
+      "id": "skriv-kommentar",
+      "name": "Skriv kommentar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.github.com/repos/aljamour/discount-factory/issues/{{ $('Forbered').item.json.number }}/comments",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ body: $('Forbered').item.json.commentBody }) }}"
+      }
+    },
+    {
+      "id": "kvitter",
+      "name": "Kvittér",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8765/results/{{ $('Forbered').item.json.number }}/ack",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Hvert minut": {
+      "main": [
+        [
+          {
+            "node": "Hent resultater",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hent resultater": {
+      "main": [
+        [
+          {
+            "node": "Forbered",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Forbered": {
+      "main": [
+        [
+          {
+            "node": "Er færdig?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Er færdig?": {
+      "main": [
+        [
+          {
+            "node": "Opret PR",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sæt label",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Opret PR": {
+      "main": [
+        [
+          {
+            "node": "Sæt label",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sæt label": {
+      "main": [
+        [
+          {
+            "node": "Skriv kommentar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skriv kommentar": {
+      "main": [
+        [
+          {
+            "node": "Kvittér",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}
