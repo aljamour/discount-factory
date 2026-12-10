@@ -5,6 +5,7 @@ n8n-workflows eksporteret som JSON. Ændringer laves i en PR og importeres i n8n
 |---|---|---|
 | `1-refine.json` | 1 - Refine | Hvert 2. minut: `Ideas` → `Refining` → AI-trin → kommentar → `Ready for approval`. En ny kommentar fra mennesket på en opgave i `Ready for approval` sender den igennem igen. |
 | `2-start.json` | 2 - Start | Hvert 2. minut: ældste `Approved` → `Building`, men kun hvis ingen anden opgave er i `Building`. Poster prompten til coding agenten som kommentar. |
+| `3-track-prs.json` | 3 - Track PRs | Hvert 2. minut: åben PR fra `issue-N` → opgaven til `Your QA`. PR merget eller lukket → `Done`. |
 
 ## 1 - Refine
 
@@ -37,3 +38,20 @@ Hver 2. minut → Hent agent-prompt → Hent issues → Vælg opgave → Hent ko
 **Kendte begrænsninger**
 - En opgave i `Your QA` blokerer ikke en ny start. Kun `Building` gør.
 - Afhængigheder mellem opgaver tjekkes ikke. Mennesket godkender i den rigtige rækkefølge.
+
+## 3 - Track PRs
+
+```
+Hver 2. minut → Hent PR'er → Hent issues → Find ændringer → Sæt label → Skriv kommentar
+```
+
+- **Kobling via branchnavn:** en PR fra branchen `issue-5` hører til issue #5. Andre branches ignoreres.
+- **Åben PR** på en opgave i `Building` → `Your QA` og en kommentar om, at PR'en venter på review.
+- **Merget eller lukket PR** på en opgave i `Your QA` eller `Building` → `Done` og en kommentar.
+- Har en opgave flere PR'er, bruges den nyeste.
+- Workflowet er idempotent: står opgaven allerede i den rigtige label, sker der intet.
+- Issues hentes med `state=all`, fordi `Closes #N` lukker issuet, når PR'en merges.
+
+**Kendte begrænsninger**
+- Kun de 50 senest opdaterede PR'er og 100 issues læses.
+- En PR, der lukkes uden merge, sætter også opgaven til `Done`. Skal den laves om, oprettes en ny idé.

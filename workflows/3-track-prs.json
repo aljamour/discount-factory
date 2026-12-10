@@ -1,0 +1,210 @@
+{
+  "name": "3 - Track PRs",
+  "nodes": [
+    {
+      "id": "trigger",
+      "name": "Hver 2. minut",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hent-prer",
+      "name": "Hent PR'er",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.github.com/repos/aljamour/discount-factory/pulls",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {},
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "state",
+              "value": "all"
+            },
+            {
+              "name": "sort",
+              "value": "updated"
+            },
+            {
+              "name": "direction",
+              "value": "desc"
+            },
+            {
+              "name": "per_page",
+              "value": "50"
+            }
+          ]
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "hent-issues",
+      "name": "Hent issues",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.github.com/repos/aljamour/discount-factory/issues",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {},
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "state",
+              "value": "all"
+            },
+            {
+              "name": "per_page",
+              "value": "100"
+            }
+          ]
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "find-aendringer",
+      "name": "Find ændringer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Find ændringer: kobler PR'er til opgaver via branchnavnet issue-N og bestemmer ny label.\nconst MARKER = '<!-- factory:track -->';\n\nconst prs = $('Hent PR\\'er').all().map(i => i.json).filter(p => p.number);\nconst issues = $('Hent issues').all().map(i => i.json).filter(i => i.number && !i.pull_request);\nconst byNumber = new Map(issues.map(i => [i.number, i]));\n\nconst out = [];\nconst seen = new Set();\nfor (const pr of prs) { // nyeste først (sort=updated)\n  const m = /^issue-(\\d+)$/.exec(pr.head?.ref || '');\n  if (!m) continue; // ikke en agent-branch\n  const number = Number(m[1]);\n  if (seen.has(number)) continue; // kun den nyeste PR pr. opgave\n  seen.add(number);\n\n  const issue = byNumber.get(number);\n  if (!issue) continue;\n  const labels = (issue.labels || []).map(l => l.name);\n\n  let label = null, text = null;\n  if (pr.state === 'open' && labels.includes('Building')) {\n    label = 'Your QA';\n    text = `**PR #${pr.number} er oprettet og venter på dit review.**\\n\\n` +\n      `Læs koden, kør \\`pytest\\`, og merge PR'en, når du er tilfreds. Lukker du den uden merge, sættes opgaven også til \\`Done\\`.`;\n  } else if (pr.state === 'closed' && !labels.includes('Done') &&\n             (labels.includes('Your QA') || labels.includes('Building'))) {\n    label = 'Done';\n    text = pr.merged_at\n      ? `**PR #${pr.number} er merget. Opgaven er færdig.**`\n      : `**PR #${pr.number} blev lukket uden merge.** Opgaven er sat til \\`Done\\`. Opret en ny idé, hvis den skal laves om.`;\n  }\n  if (!label) continue;\n\n  out.push({ json: { number, pr: pr.number, merged: Boolean(pr.merged_at), label,\n    commentBody: `${MARKER}\\n${text}` } });\n}\nreturn out;\n"
+      }
+    },
+    {
+      "id": "saet-label",
+      "name": "Sæt label",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://api.github.com/repos/aljamour/discount-factory/issues/{{ $('Find ændringer').item.json.number }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ labels: [$('Find ændringer').item.json.label] }) }}"
+      }
+    },
+    {
+      "id": "skriv-kommentar",
+      "name": "Skriv kommentar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.github.com/repos/aljamour/discount-factory/issues/{{ $('Find ændringer').item.json.number }}/comments",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ body: $('Find ændringer').item.json.commentBody }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Hver 2. minut": {
+      "main": [
+        [
+          {
+            "node": "Hent PR'er",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hent PR'er": {
+      "main": [
+        [
+          {
+            "node": "Hent issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hent issues": {
+      "main": [
+        [
+          {
+            "node": "Find ændringer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find ændringer": {
+      "main": [
+        [
+          {
+            "node": "Sæt label",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sæt label": {
+      "main": [
+        [
+          {
+            "node": "Skriv kommentar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}
