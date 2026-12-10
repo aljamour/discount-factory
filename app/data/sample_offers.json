@@ -1,0 +1,250 @@
+[
+  {
+    "product": "Mælk letmælk",
+    "store": "Netto",
+    "price": 9.95,
+    "unit": "l",
+    "valid_from": "2026-12-07",
+    "valid_to": "2026-12-13"
+  },
+  {
+    "product": "Rugbrød",
+    "store": "Netto",
+    "price": 15.0,
+    "unit": "stk",
+    "valid_from": "2026-12-14",
+    "valid_to": "2026-12-20"
+  },
+  {
+    "product": "Bananer",
+    "store": "Netto",
+    "price": 14.95,
+    "unit": "kg",
+    "valid_from": "2026-12-07",
+    "valid_to": "2026-12-13"
+  },
+  {
+    "product": "Hakket oksekød 8-12%",
+    "store": "Netto",
+    "price": 79.0,
+    "unit": "kg",
+    "valid_from": "2026-12-14",
+    "valid_to": "2026-12-20"
+  },
+  {
+    "product": "Smør",
+    "store": "Netto",
+    "price": 22.5,
+    "unit": "stk",
+    "valid_from": "2026-12-07",
+    "valid_to": "2026-12-13"
+  },
+  {
+    "product": "Æg 10 stk",
+    "store": "Netto",
+    "price": 29.95,
+    "unit": "pk",
+    "valid_from": "2026-12-14",
+    "valid_to": "2026-12-20"
+  },
+  {
+    "product": "Kaffe",
+    "store": "Netto",
+    "price": 45.0,
+    "unit": "stk",
+    "valid_from": "2026-12-07",
+    "valid_to": "2026-12-13"
+  },
+  {
+    "product": "Gulerødder",
+    "store": "Netto",
+    "price": 8.0,
+    "unit": "kg",
+    "valid_from": "2026-12-14",
+    "valid_to": "2026-12-20"
+  },
+  {
+    "product": "Kyllingebryst",
+    "store": "Rema 1000",
+    "price": 89.95,
+    "unit": "kg",
+    "valid_from": "2026-12-07",
+    "valid_to": "2026-12-13"
+  },
+  {
+    "product": "Pasta",
+    "store": "Rema 1000",
+    "price": 10.0,
+    "unit": "stk",
+    "valid_from": "2026-12-14",
+    "valid_to": "2026-12-20"
+  },
+  {
+    "product": "Æbler",
+    "store": "Rema 1000",
+    "price": 12.95,
+    "unit": "kg",
+    "valid_from": "2026-12-07",
+    "valid_to": "2026-12-13"
+  },
+  {
+    "product": "Havregryn",
+    "store": "Rema 1000",
+    "price": 11.5,
+    "unit": "stk",
+    "valid_from": "2026-12-14",
+    "valid_to": "2026-12-20"
+  },
+  {
+    "product": "Ost skiveskåret",
+    "store": "Rema 1000",
+    "price": 24.95,
+    "unit": "stk",
+    "valid_from": "2026-12-07",
+    "valid_to": "2026-12-13"
+  },
+  {
+    "product": "Tomater",
+    "store": "Rema 1000",
+    "price": 19.95,
+    "unit": "kg",
+    "valid_from": "2026-12-14",
+    "valid_to": "2026-12-20"
+  },
+  {
+    "product": "Yoghurt naturel",
+    "store": "Rema 1000",
+    "price": 13.0,
+    "unit": "l",
+    "valid_from": "2026-12-07",
+    "valid_to": "2026-12-13"
+  },
+  {
+    "product": "Kartofler",
+    "store": "Rema 1000",
+    "price": 9.95,
+    "unit": "kg",
+    "valid_from": "2026-12-14",
+    "valid_to": "2026-12-20"
+  },
+  {
+    "product": "Laks",
+    "store": "Lidl",
+    "price": 149.0,
+    "unit": "kg",
+    "valid_from": "2026-12-07",
+    "valid_to": "2026-12-13"
+  },
+  {
+    "product": "Ris",
+    "store": "Lidl",
+    "price": 17.95,
+    "unit": "kg",
+    "valid_from": "2026-12-14",
+    "valid_to": "2026-12-20"
+  },
+  {
+    "product": "Appelsiner",
+    "store": "Lidl",
+    "price": 11.0,
+    "unit": "kg",
+    "valid_from": "2026-12-07",
+    "valid_to": "2026-12-13"
+  },
+  {
+    "product": "Toastbrød",
+    "store": "Lidl",
+    "price": 12.5,
+    "unit": "stk",
+    "valid_from": "2026-12-14",
+    "valid_to": "2026-12-20"
+  },
+  {
+    "product": "Fløde",
+    "store": "Lidl",
+    "price": 19.95,
+    "unit": "l",
+    "valid_from": "2026-12-07",
+    "valid_to": "2026-12-13"
+  },
+  {
+    "product": "Løg",
+    "store": "Lidl",
+    "price": 7.95,
+    "unit": "kg",
+    "valid_from": "2026-12-14",
+    "valid_to": "2026-12-20"
+  },
+  {
+    "product": "Juice",
+    "store": "Lidl",
+    "price": 14.0,
+    "unit": "l",
+    "valid_from": "2026-12-07",
+    "valid_to": "2026-12-13"
+  },
+  {
+    "product": "Pålæg",
+    "store": "Lidl",
+    "price": 18.75,
+    "unit": "pk",
+    "valid_from": "2026-12-14",
+    "valid_to": "2026-12-20"
+  },
+  {
+    "product": "Svinemørbrad",
+    "store": "Føtex",
+    "price": 99.95,
+    "unit": "kg",
+    "valid_from": "2026-12-07",
+    "valid_to": "2026-12-13"
+  },
+  {
+    "product": "Agurk",
+    "store": "Føtex",
+    "price": 6.0,
+    "unit": "stk",
+    "valid_from": "2026-12-14",
+    "valid_to": "2026-12-20"
+  },
+  {
+    "product": "Peberfrugter",
+    "store": "Føtex",
+    "price": 20.0,
+    "unit": "pk",
+    "valid_from": "2026-12-07",
+    "valid_to": "2026-12-13"
+  },
+  {
+    "product": "Skyr",
+    "store": "Føtex",
+    "price": 15.95,
+    "unit": "stk",
+    "valid_from": "2026-12-14",
+    "valid_to": "2026-12-20"
+  },
+  {
+    "product": "Müsli",
+    "store": "Føtex",
+    "price": 27.5,
+    "unit": "stk",
+    "valid_from": "2026-12-07",
+    "valid_to": "2026-12-13"
+  },
+  {
+    "product": "Broccoli",
+    "store": "Føtex",
+    "price": 10.95,
+    "unit": "stk",
+    "valid_from": "2026-12-14",
+    "valid_to": "2026-12-20"
+  },
+  {
+    "product": "Mel",
+    "store": "Føtex",
+    "price": 9.25,
+    "unit": "kg",
+    "valid_from": "2026-12-07",
+    "valid_to": "2026-12-13"
+  }
+]
