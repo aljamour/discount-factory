@@ -1,0 +1,7 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Lokale indstillinger til Claude Code (kan indeholde personlige tilladelser)
+.claude/settings.local.json
