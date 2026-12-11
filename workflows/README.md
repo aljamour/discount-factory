@@ -73,25 +73,25 @@ Hver 2. minut → Hent PR'er → Hent issues → Find ændringer → Sæt label 
 ## 4 - Hent resultater
 
 ```
-Hvert minut â†’ Hent resultater â†’ Forbered â†’ Er fÃ¦rdig? â”€jaâ†’ Opret PR â†’ SÃ¦t label â†’ Skriv kommentar â†’ KvittÃ©r
-                                                   â””nejâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â†’ SÃ¦t label ...
+Hvert minut → Hent resultater → Forbered → Er færdig? ─ja→ Opret PR → Sæt label → Skriv kommentar → Kvittér
+                                                   └nej──────────────→ Sæt label ...
 ```
 
-- Runneren svarer n8n med det samme og arbejder i baggrunden. Derfor spÃ¸rger n8n efter resultater hvert minut.
-- **Done:** n8n opretter PR'en (titel `#N: titel`, agentens resumÃ© og `Closes #N`) og sÃ¦tter `Your QA`.
-- **SpÃ¸rgsmÃ¥l:** postes som `<!-- factory:question -->`-kommentar, og opgaven sÃ¦ttes til `Waiting for you`.
-- **Stuck:** agenten fejlede, lavede ingen commits, skrev ingen STATUS-linje eller kÃ¸rte over 30 minutter.
-- **KvittÃ©r** til sidst: fÃ¸rst nÃ¥r label og kommentar er sat, sletter runneren resultatet. GÃ¥r noget galt undervejs, prÃ¸ves det igen om et minut.
-- Findes PR'en allerede, fortsÃ¦tter flowet alligevel (`On Error: Continue`).
+- Runneren svarer n8n med det samme og arbejder i baggrunden. Derfor spørger n8n efter resultater hvert minut.
+- **Done:** n8n opretter PR'en (titel `#N: titel`, agentens resumé og `Closes #N`) og sætter `Your QA`.
+- **Spørgsmål:** postes som `<!-- factory:question -->`-kommentar, og opgaven sættes til `Waiting for you`.
+- **Stuck:** agenten fejlede, lavede ingen commits, skrev ingen STATUS-linje eller kørte over 30 minutter.
+- **Kvittér** til sidst: først når label og kommentar er sat, sletter runneren resultatet. Går noget galt undervejs, prøves det igen om et minut.
+- Findes PR'en allerede, fortsætter flowet alligevel (`On Error: Continue`).
 
-**Kendte begrÃ¦nsninger**
-- Er runneren nede, fejler workflowet hvert minut, til den kÃ¸rer igen.
+**Kendte begrænsninger**
+- Er runneren nede, fejler workflowet hvert minut, til den kører igen.
 
-## 5 - Svar pÃ¥ spÃ¸rgsmÃ¥l
+## 5 - Svar på spørgsmål
 
 ```
-Hver 2. minut â†’ Hent issues (Waiting for you) â†’ Hent kommentarer â†’ Find svar â†’ SÃ¦t Approved â†’ Skriv kommentar
+Hver 2. minut → Hent issues (Waiting for you) → Hent kommentarer → Find svar → Sæt Approved → Skriv kommentar
 ```
 
 - Et svar er en kommentar fra mennesket, skrevet efter agentens seneste `factory:question`-kommentar.
-- `Approved` fÃ¥r workflow 2 til at starte agenten igen pÃ¥ den samme branch, med spÃ¸rgsmÃ¥l og svar i prompten.
+- `Approved` får workflow 2 til at starte agenten igen på den samme branch, med spørgsmål og svar i prompten.
