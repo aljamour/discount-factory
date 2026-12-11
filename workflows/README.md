@@ -21,11 +21,12 @@ Approved --2--> runner --> Building --4--> Your QA (PR) --3--> Done
 ## 1 - Refine
 
 ```
-Hver 2. minut → Hent prompt → Hent skabelon → Hent issues → Hent kommentarer
+Hver 2. minut → Hent prompt → Hent skabelon → Hent datamodel → Hent issues → Hent kommentarer
   → Find opgaver → Sæt Refining → Spørg Ollama → Skriv kommentar → Sæt Ready for approval
 ```
 
 - Prompt og skabelon hentes fra `main` (`docs/refine-prompt.md`, `docs/spec-template.md`), så n8n altid bruger den reviewede version.
+- `app/offers.py` hentes også fra `main` og sendes med til modellen, så den kender appens datamodel (`Offer` og dens felter) og ikke gætter.
 - Fabrikkens kommentarer starter med `<!-- factory:... -->` (fx `factory:refine`, `factory:start`), så n8n kan skelne dem fra menneskets kommentarer.
 - Ollama kaldes på `http://host.docker.internal:11434`, fordi n8n kører i Docker.
 
