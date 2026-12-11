@@ -1,0 +1,210 @@
+{
+  "name": "5 - Svar på spørgsmål",
+  "nodes": [
+    {
+      "id": "trigger",
+      "name": "Hver 2. minut",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hent-issues",
+      "name": "Hent issues",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.github.com/repos/aljamour/discount-factory/issues",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {},
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "state",
+              "value": "open"
+            },
+            {
+              "name": "labels",
+              "value": "Waiting for you"
+            },
+            {
+              "name": "per_page",
+              "value": "100"
+            }
+          ]
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "hent-kommentarer",
+      "name": "Hent kommentarer",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.github.com/repos/aljamour/discount-factory/issues/comments",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {},
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "sort",
+              "value": "created"
+            },
+            {
+              "name": "direction",
+              "value": "desc"
+            },
+            {
+              "name": "per_page",
+              "value": "100"
+            }
+          ]
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "find-svar",
+      "name": "Find svar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Find svar: opgaver i \"Waiting for you\", hvor mennesket har skrevet efter agentens seneste spørgsmål.\nconst QUESTION = '<!-- factory:question -->';\nconst issues = $('Hent issues').all().map(i => i.json)\n  .filter(i => !i.pull_request && i.labels.some(l => l.name === 'Waiting for you'));\nconst comments = $('Hent kommentarer').all().map(i => i.json).filter(c => c.id);\n\nconst out = [];\nfor (const issue of issues) {\n  const mine = comments\n    .filter(c => c.issue_url.endsWith(`/issues/${issue.number}`))\n    .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));\n  const lastQuestion = mine.filter(c => c.body.includes(QUESTION)).at(-1);\n  if (!lastQuestion) continue;\n  const answered = mine.some(c => new Date(c.created_at) > new Date(lastQuestion.created_at)\n    && !c.body.includes('<!-- factory:'));\n  if (answered) out.push({ json: { number: issue.number } });\n}\nreturn out;\n"
+      }
+    },
+    {
+      "id": "saet-approved",
+      "name": "Sæt Approved",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://api.github.com/repos/aljamour/discount-factory/issues/{{ $('Find svar').item.json.number }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ labels: ['Approved'] }) }}"
+      }
+    },
+    {
+      "id": "skriv-kommentar",
+      "name": "Skriv kommentar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.github.com/repos/aljamour/discount-factory/issues/{{ $('Find svar').item.json.number }}/comments",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ body: '<!-- factory:answer -->\\n**Svar modtaget.** Opgaven er sat til `Approved`, og agenten starter igen med dit svar.' }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Hver 2. minut": {
+      "main": [
+        [
+          {
+            "node": "Hent issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hent issues": {
+      "main": [
+        [
+          {
+            "node": "Hent kommentarer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hent kommentarer": {
+      "main": [
+        [
+          {
+            "node": "Find svar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find svar": {
+      "main": [
+        [
+          {
+            "node": "Sæt Approved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sæt Approved": {
+      "main": [
+        [
+          {
+            "node": "Skriv kommentar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}
