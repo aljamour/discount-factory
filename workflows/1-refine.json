@@ -66,12 +66,34 @@
       }
     },
     {
+      "id": "hent-datamodel",
+      "name": "Hent datamodel",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "executeOnce": true,
+      "parameters": {
+        "url": "https://raw.githubusercontent.com/aljamour/discount-factory/main/app/offers.py",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      }
+    },
+    {
       "id": "hent-issues",
       "name": "Hent issues",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        660,
+        880,
         0
       ],
       "parameters": {
@@ -102,7 +124,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        880,
+        1100,
         0
       ],
       "parameters": {
@@ -138,11 +160,11 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1100,
+        1320,
         0
       ],
       "parameters": {
-        "jsCode": "// Find opgaver: bestemmer hvilke issues der skal forfines, og bygger beskeden til Ollama.\n// Kører én gang for alle items. Læser data fra de fire noder før den.\n\nconst MARKER = '<!-- factory:refine -->';\n// Alle fabrikkens kommentarer (refine, start, ...) starter med \"<!-- factory:\". Resten er fra mennesket.\nconst isFactory = c => c.body.includes('<!-- factory:');\n\n// 1. Prompt og skabelon hentes fra repoet (main), så de altid er den reviewede version.\nconst promptMd = $('Hent prompt').first().json.data;\nconst template = $('Hent skabelon').first().json.data;\nconst textBlocks = [...promptMd.matchAll(/```text\\r?\\n([\\s\\S]*?)```/g)].map(m => m[1]);\nconst systemPrompt = textBlocks[0];\nif (!systemPrompt) throw new Error('Fandt ingen system-prompt i docs/refine-prompt.md');\n\n// 2. Alle kommentarer i repoet (tomt item hvis der ingen er).\nconst comments = $('Hent kommentarer').all().map(i => i.json).filter(c => c.id);\n\nconst out = [];\nfor (const { json: issue } of $('Hent issues').all()) {\n  if (!issue.number || issue.pull_request) continue; // GitHub tæller PR'er som issues: spring dem over\n\n  const labels = (issue.labels || []).map(l => l.name);\n  const own = comments\n    .filter(c => c.issue_url === issue.url)\n    .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));\n\n  // Seneste spec = fabrikkens seneste Refine-kommentar.\n  const factoryComments = own.filter(c => c.body.includes(MARKER));\n  const lastSpec = factoryComments.at(-1);\n  const humanAfter = own.filter(c =>\n    !isFactory(c) &&\n    (!lastSpec || new Date(c.created_at) > new Date(lastSpec.created_at)));\n\n  // 3. Regler for hvornår en opgave skal forfines.\n  let reason = null;\n  if (labels.includes('Ideas')) reason = 'ny idé';\n  else if (labels.includes('Ready for approval') && humanAfter.length > 0) reason = 'svar fra mennesket';\n  if (!reason) continue;\n\n  // Kun de tidligere spørgsmål sendes med, ikke hele den gamle spec (modellen kopierede den ellers).\n  const questionsMatch = lastSpec ? lastSpec.body.match(/## Åbne spørgsmål\\s*([\\s\\S]*?)(\\n## |$)/) : null;\n  const previousQuestions = questionsMatch ? questionsMatch[1].trim() : '';\n  // ALLE menneskets kommentarer sendes med (ældste først), så beslutninger fra tidligere runder ikke går tabt.\n  const humanAll = own.filter(c => !isFactory(c));\n  const userMessage =\n`SKABELON:\n${template}\n\nOPGAVE #${issue.number}: ${issue.title}\n\nBESKRIVELSE FRA MENNESKET:\n${issue.body || ''}\n\nDINE TIDLIGERE SPØRGSMÅL (tom første gang):\n${previousQuestions}\n\nALLE SVAR FRA MENNESKET, ældste først (tom første gang). Alt her SKAL stå i specifikationen.\nSiger et senere svar noget andet end et tidligere, gælder det senere:\n${humanAll.map(c => c.body).join('\\n---\\n')}\n\nHUSK: Skriv på dansk. Start dit svar med \"## Mål\". Slut med én linje, der starter med \"Anbefaling:\".`;\n\n  out.push({\n    json: {\n      number: issue.number,\n      title: issue.title,\n      reason,\n      ollamaBody: {\n        model: 'gpt-oss:20b',\n        stream: false,\n        // Ollamas standard er 4096 tokens kontekst. Prompt + tankegang + svar kan overstige det,\n        // og så kommer der et tomt eller afkortet svar. \"low\" tænkning er hurtigere og nok her.\n        think: 'low',\n        options: { temperature: 0.2, num_ctx: 16384 },\n        messages: [\n          { role: 'system', content: systemPrompt },\n          { role: 'user', content: userMessage },\n        ],\n      },\n    },\n  });\n}\n\nreturn out;\n"
+        "jsCode": "// Find opgaver: bestemmer hvilke issues der skal forfines, og bygger beskeden til Ollama.\n// Kører én gang for alle items. Læser data fra de fem noder før den.\n\nconst MARKER = '<!-- factory:refine -->';\n// Alle fabrikkens kommentarer (refine, start, ...) starter med \"<!-- factory:\". Resten er fra mennesket.\nconst isFactory = c => c.body.includes('<!-- factory:');\n\n// 1. Prompt og skabelon hentes fra repoet (main), så de altid er den reviewede version.\nconst promptMd = $('Hent prompt').first().json.data;\nconst template = $('Hent skabelon').first().json.data;\n// Appens datamodel sendes med, så modellen bruger de rigtige navne og typer i stedet for at gætte.\nconst dataModel = $('Hent datamodel').first().json.data;\nconst textBlocks = [...promptMd.matchAll(/```text\\r?\\n([\\s\\S]*?)```/g)].map(m => m[1]);\nconst systemPrompt = textBlocks[0];\nif (!systemPrompt) throw new Error('Fandt ingen system-prompt i docs/refine-prompt.md');\n\n// 2. Alle kommentarer i repoet (tomt item hvis der ingen er).\nconst comments = $('Hent kommentarer').all().map(i => i.json).filter(c => c.id);\n\nconst out = [];\nfor (const { json: issue } of $('Hent issues').all()) {\n  if (!issue.number || issue.pull_request) continue; // GitHub tæller PR'er som issues: spring dem over\n\n  const labels = (issue.labels || []).map(l => l.name);\n  const own = comments\n    .filter(c => c.issue_url === issue.url)\n    .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));\n\n  // Seneste spec = fabrikkens seneste Refine-kommentar.\n  const factoryComments = own.filter(c => c.body.includes(MARKER));\n  const lastSpec = factoryComments.at(-1);\n  const humanAfter = own.filter(c =>\n    !isFactory(c) &&\n    (!lastSpec || new Date(c.created_at) > new Date(lastSpec.created_at)));\n\n  // 3. Regler for hvornår en opgave skal forfines.\n  let reason = null;\n  if (labels.includes('Ideas')) reason = 'ny idé';\n  else if (labels.includes('Ready for approval') && humanAfter.length > 0) reason = 'svar fra mennesket';\n  if (!reason) continue;\n\n  // Kun de tidligere spørgsmål sendes med, ikke hele den gamle spec (modellen kopierede den ellers).\n  const questionsMatch = lastSpec ? lastSpec.body.match(/## Åbne spørgsmål\\s*([\\s\\S]*?)(\\n## |$)/) : null;\n  const previousQuestions = questionsMatch ? questionsMatch[1].trim() : '';\n  // ALLE menneskets kommentarer sendes med (ældste først), så beslutninger fra tidligere runder ikke går tabt.\n  const humanAll = own.filter(c => !isFactory(c));\n  const userMessage =\n`SKABELON:\n${template}\n\nEKSISTERENDE KODE I APPEN (app/offers.py). Brug disse klasser, felter og funktioner. Gæt ikke på andre:\n${dataModel}\n\nOPGAVE #${issue.number}: ${issue.title}\n\nBESKRIVELSE FRA MENNESKET:\n${issue.body || ''}\n\nDINE TIDLIGERE SPØRGSMÅL (tom første gang):\n${previousQuestions}\n\nALLE SVAR FRA MENNESKET, ældste først (tom første gang). Alt her SKAL stå i specifikationen.\nSiger et senere svar noget andet end et tidligere, gælder det senere:\n${humanAll.map(c => c.body).join('\\n---\\n')}\n\nHUSK: Skriv på dansk. Start dit svar med \"## Mål\". Fjern tidligere spørgsmål, som koden eller svarene besvarer.\nBeder mennesket om en forklaring, så forklar det under \"## Råd\". Slut med én linje, der starter med \"Anbefaling:\".`;\n\n  out.push({\n    json: {\n      number: issue.number,\n      title: issue.title,\n      reason,\n      ollamaBody: {\n        model: 'gpt-oss:20b',\n        stream: false,\n        // Ollamas standard er 4096 tokens kontekst. Prompt + tankegang + svar kan overstige det,\n        // og så kommer der et tomt eller afkortet svar. \"low\" tænkning er hurtigere og nok her.\n        think: 'low',\n        options: { temperature: 0.2, num_ctx: 16384 },\n        messages: [\n          { role: 'system', content: systemPrompt },\n          { role: 'user', content: userMessage },\n        ],\n      },\n    },\n  });\n}\n\nreturn out;\n"
       }
     },
     {
@@ -151,7 +173,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1320,
+        1540,
         0
       ],
       "parameters": {
@@ -171,7 +193,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1540,
+        1760,
         0
       ],
       "parameters": {
@@ -191,7 +213,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1760,
+        1980,
         0
       ],
       "parameters": {
@@ -211,7 +233,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1980,
+        2200,
         0
       ],
       "parameters": {
@@ -250,6 +272,17 @@
       ]
     },
     "Hent skabelon": {
+      "main": [
+        [
+          {
+            "node": "Hent datamodel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hent datamodel": {
       "main": [
         [
           {

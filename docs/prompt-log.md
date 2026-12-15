@@ -265,3 +265,13 @@ S
 Anbefaling: Besvar de åbne spørgsmål først
 
 </details>
+
+## Version 8 (issue #16, rigtig kørsel)
+
+**Problem:** issue #16 "Filtrér tilbud efter butik". Modellen gættede, at tilbud var ordbøger (`dict`), og spurgte, hvilken nøgle der indeholdt butiksnavnet. Appen bruger klassen `Offer` med feltet `store`, så svaret stod allerede i koden.
+Mennesket bad om en forklaring på "tilbudsordbog". Modellen forklarede ikke, men stillede de samme spørgsmål igen.
+**Årsag:** Refine fik kun issuet og kommentarerne, ikke koden. Systemprompten sagde ikke, hvad den skulle gøre, når mennesket beder om en forklaring.
+**Ændring:** n8n henter `app/offers.py` fra `main` (ny node "Hent datamodel") og sender den med i beskeden. Nye regler 4c (brug koden, gæt ikke) og 4d (forklar, når mennesket spørger).
+**Ændring 2:** påmindelsen sidst i beskeden siger nu også "fjern tidligere spørgsmål, som koden eller svarene besvarer". I første test brugte modellen `Offer` og `store` i spec'en, men kopierede stadig de gamle spørgsmål.
+**Resultat (replay af #16, ca. 85 sek.):** spec'en bruger `list[Offer]` og feltet `store`, "Åbne spørgsmål" er "Ingen", og anbefalingen er "Klar til godkendelse".
+**Stadig svagt:** modellen skrev ingen "Forklaring:" under Råd (regel 4d), og Størrelse blev M for en lille opgave.

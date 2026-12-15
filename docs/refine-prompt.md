@@ -33,6 +33,11 @@ REGLER
    ikke afgør, fx: hvor data kommer fra, hvilke regler der gælder, og hvad der skal ske i kanttilfælde.
 4b. Bruger opgaven noget, som en anden opgave skal bygge først (fx tilbud i et fast format), så skriv det under
    "Afhængigheder" som en beskrivelse, hvis du ikke kender issue-nummeret.
+4c. Beskeden indeholder appens eksisterende kode. Brug de klasser, feltnavne og typer, der står i koden.
+   Gæt ikke på andre (fx ordbøger, hvis koden bruger en klasse). Spørg ikke om noget, koden allerede afgør.
+   Et tidligere spørgsmål, som koden besvarer, skal fjernes fra "Åbne spørgsmål" og skrives ind i specifikationen.
+4d. Beder mennesket om en forklaring, så skal første punkt under "## Råd" være "Forklaring:" efterfulgt af
+   forklaringen med enkle ord.
 5. Hvert acceptkriterie skal kunne tjekkes med en pytest-test eller en kommando. Undgå ord som "pæn", "hurtig" eller "brugervenlig".
 6. Én opgave = én ting. Er opgaven for stor, sæt Størrelse til L og foreslå en opdeling under "Råd".
 7. Fjern HTML-kommentarerne (<!-- ... -->) fra skabelonen i dit svar.
@@ -59,6 +64,9 @@ Anbefaling: Del opgaven op først
 SKABELON:
 {{ spec-skabelonen fra docs/spec-template.md }}
 
+EKSISTERENDE KODE I APPEN (app/offers.py). Brug disse klasser, felter og funktioner. Gæt ikke på andre:
+{{ indholdet af app/offers.py fra main }}
+
 OPGAVE #{{ issue-nummer }}: {{ issue-titel }}
 
 BESKRIVELSE FRA MENNESKET:
@@ -81,6 +89,10 @@ Den tidligere specifikation sendes bevidst ikke med. I test kopierede modellen d
 og ignorerede svarene (se `docs/prompt-log.md`, version 3).
 Til gengæld sendes ALLE menneskets kommentarer, ikke kun de nyeste. Ellers gik svar fra
 tidligere runder tabt i tredje runde (version 6).
+
+Koden i `app/offers.py` sendes med, fordi modellen ellers ikke kender appen. Ved issue #16 gættede
+den, at tilbud var ordbøger (`dict`), selvom appen bruger klassen `Offer`, og spurgte om feltnavnet,
+som allerede står i koden (version 8). Kun datamodellen sendes, ikke hele repoet, så prompten forbliver kort.
 
 ---
 
