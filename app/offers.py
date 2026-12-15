@@ -37,6 +37,15 @@ def _validate_price(price) -> float:
     return float(price)
 
 
+def filter_by_store(offers: list[Offer], store_name: str) -> list[Offer]:
+    """Returnerer de tilbud, hvis butik matcher store_name uanset store/små bogstaver.
+
+    Rækkefølgen fra inputlisten bevares. Ingen match giver en tom liste.
+    """
+    wanted = store_name.casefold()
+    return [offer for offer in offers if offer.store.casefold() == wanted]
+
+
 def load_offers(path=DEFAULT_OFFERS_PATH) -> list[Offer]:
     """Indlæser tilbud fra en JSON-fil og returnerer en liste af Offer-objekter.
 
