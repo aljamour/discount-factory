@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+    <style>
+      .box { fill: #fff; stroke: #444; stroke-width: 1.5; }
+      .grp { stroke-width: 2; rx: 12; }
+      .t { font-size: 15px; fill: #222; }
+      .h { font-size: 18px; font-weight: 700; fill: #111; }
+      .s { font-size: 12.5px; fill: #444; }
+      .l { font-size: 12.5px; fill: #333; }
+      .wf { fill: #eef4ff; stroke: #3b6fd8; stroke-width: 1.5; }
+      .ln { stroke: #444; stroke-width: 1.6; fill: none; marker-end: url(#a); }
+      .ln2 { stroke: #444; stroke-width: 1.6; fill: none; marker-end: url(#a); marker-start: url(#a); }
+      .st { fill: #f4f4f4; stroke: #444; stroke-width: 1.5; }
+      .hum { fill: #fff4d6; stroke: #c98a00; stroke-width: 1.5; }
+      .ai { fill: #f1e9ff; stroke: #7a4fd0; stroke-width: 1.5; }
+    </style>
+  </defs>
+
+  <rect width="1400" height="900" fill="#ffffff"/>
+  <text x="700" y="34" text-anchor="middle" class="h" font-size="22">Discount Factory: arkitektur</text>
+
+  <!-- Mennesket -->
+  <rect x="30" y="200" width="170" height="110" rx="10" class="hum"/>
+  <text x="115" y="232" text-anchor="middle" class="h">Mennesket</text>
+  <text x="115" y="256" text-anchor="middle" class="s">opretter idéer, svarer,</text>
+  <text x="115" y="274" text-anchor="middle" class="s">godkender, reviewer</text>
+  <text x="115" y="292" text-anchor="middle" class="s">og merger PR'er</text>
+
+  <!-- GitHub -->
+  <rect x="250" y="60" width="330" height="400" class="grp" fill="#f6f8fa" stroke="#24292f"/>
+  <text x="415" y="88" text-anchor="middle" class="h">GitHub (offentligt repo)</text>
+  <rect x="270" y="105" width="290" height="62" rx="6" class="box"/>
+  <text x="285" y="129" class="t">Issues + labels</text>
+  <text x="285" y="150" class="s">labelen er opgavens tilstand</text>
+  <rect x="270" y="180" width="290" height="62" rx="6" class="box"/>
+  <text x="285" y="204" class="t">Kommentarer</text>
+  <text x="285" y="225" class="s">spec, spørgsmål, svar (factory:-markører)</text>
+  <rect x="270" y="255" width="290" height="62" rx="6" class="box"/>
+  <text x="285" y="279" class="t">Pull requests</text>
+  <text x="285" y="300" class="s">"#N: titel", resumé, Closes #N</text>
+  <rect x="270" y="330" width="290" height="110" rx="6" class="box"/>
+  <text x="285" y="354" class="t">Repo</text>
+  <text x="285" y="376" class="s">main: app/, docs/ (prompts, skabelon),</text>
+  <text x="285" y="394" class="s">workflows/, runner/</text>
+  <text x="285" y="416" class="s">issue-N: én branch pr. opgave</text>
+
+  <!-- n8n -->
+  <rect x="640" y="60" width="340" height="400" class="grp" fill="#f3f7ff" stroke="#3b6fd8"/>
+  <text x="810" y="88" text-anchor="middle" class="h">n8n (Docker) - styrer flowet</text>
+  <rect x="660" y="105" width="300" height="58" rx="6" class="wf"/>
+  <text x="675" y="128" class="t">1 Refine (hvert 2. min)</text>
+  <text x="675" y="149" class="s">idé → spec med AI → Ready for approval</text>
+  <rect x="660" y="173" width="300" height="58" rx="6" class="wf"/>
+  <text x="675" y="196" class="t">2 Start (hvert 2. min)</text>
+  <text x="675" y="217" class="s">Approved → send til runner → Building</text>
+  <rect x="660" y="241" width="300" height="58" rx="6" class="wf"/>
+  <text x="675" y="264" class="t">3 Track PRs (hvert 2. min)</text>
+  <text x="675" y="285" class="s">PR åben → Your QA, merget/lukket → Done</text>
+  <rect x="660" y="309" width="300" height="58" rx="6" class="wf"/>
+  <text x="675" y="332" class="t">4 Hent resultater (hvert minut)</text>
+  <text x="675" y="353" class="s">done → PR + Your QA, spørgsmål, Stuck</text>
+  <rect x="660" y="377" width="300" height="58" rx="6" class="wf"/>
+  <text x="675" y="400" class="t">5 Svar (hvert 2. min)</text>
+  <text x="675" y="421" class="s">menneskets svar → Approved igen</text>
+
+  <!-- Ollama -->
+  <rect x="1060" y="60" width="310" height="110" rx="10" class="ai"/>
+  <text x="1215" y="90" text-anchor="middle" class="h">Ollama (lokalt)</text>
+  <text x="1215" y="114" text-anchor="middle" class="t">gpt-oss:20b</text>
+  <text x="1215" y="136" text-anchor="middle" class="s">skriver spec'en ud fra idé, skabelon,</text>
+  <text x="1215" y="154" text-anchor="middle" class="s">appens kode og menneskets svar</text>
+
+  <!-- Runner -->
+  <rect x="1060" y="210" width="310" height="250" class="grp" fill="#f7fbf2" stroke="#4d8a1f"/>
+  <text x="1215" y="238" text-anchor="middle" class="h">Runner (Python)</text>
+  <text x="1215" y="260" text-anchor="middle" class="s">127.0.0.1:8765, egen kopi af repoet</text>
+  <text x="1080" y="286" class="s">• gør branch issue-N klar</text>
+  <text x="1080" y="304" class="s">• starter agenten, stopper efter 30 min</text>
+  <text x="1080" y="322" class="s">• pusher branchen, gemmer resultat</text>
+  <rect x="1080" y="338" width="270" height="104" rx="8" class="ai"/>
+  <text x="1215" y="362" text-anchor="middle" class="t" font-weight="700">Claude Code (claude -p)</text>
+  <text x="1215" y="384" text-anchor="middle" class="s">skriver kode og tests i app/, kører pytest,</text>
+  <text x="1215" y="402" text-anchor="middle" class="s">committer. Hvidliste: må ikke pushe</text>
+  <text x="1215" y="420" text-anchor="middle" class="s">eller bruge nettet. Slutter med STATUS:</text>
+  <text x="1215" y="436" text-anchor="middle" class="s">DONE / QUESTION / STUCK</text>
+
+  <!-- Pile: mennesket <-> GitHub -->
+  <line x1="200" y1="255" x2="248" y2="255" class="ln2"/>
+
+  <!-- n8n <-> GitHub -->
+  <line x1="638" y1="150" x2="582" y2="150" class="ln2"/>
+  <text x="610" y="125" text-anchor="middle" class="l">REST</text>
+  <text x="610" y="140" text-anchor="middle" class="l">API</text>
+  <line x1="582" y1="370" x2="638" y2="370" class="ln"/>
+  <text x="610" y="395" text-anchor="middle" class="l">raw:</text>
+  <text x="610" y="410" text-anchor="middle" class="l">prompts,</text>
+  <text x="610" y="425" text-anchor="middle" class="l">kode</text>
+
+  <!-- WF1 -> Ollama -->
+  <path d="M960,134 L1010,134 L1010,115 L1058,115" class="ln"/>
+  <text x="1012" y="102" text-anchor="middle" class="l">/api/chat</text>
+
+  <!-- WF2 -> runner -->
+  <path d="M960,202 L1030,202 L1030,250 L1058,250" class="ln"/>
+  <text x="1022" y="194" text-anchor="middle" class="l">POST /tasks</text>
+  <!-- runner -> WF4 -->
+  <path d="M1058,320 L1030,320 L1030,338 L962,338" class="ln"/>
+  <text x="1020" y="360" text-anchor="middle" class="l">GET</text>
+  <text x="1020" y="375" text-anchor="middle" class="l">/results</text>
+  <text x="1020" y="390" text-anchor="middle" class="l">+ ack</text>
+
+  <!-- runner -> GitHub (git push) -->
+  <path d="M1215,460 L1215,488 L415,488 L415,462" class="ln"/>
+  <text x="815" y="506" text-anchor="middle" class="l">git fetch / push af branchen issue-N (runneren, ikke agenten)</text>
+
+  <!-- ========== Tilstande ========== -->
+  <line x1="30" y1="535" x2="1370" y2="535" stroke="#ccc" stroke-width="1"/>
+  <text x="700" y="568" text-anchor="middle" class="h">En opgaves vej gennem fabrikken (labels på issuet)</text>
+
+  <g class="t" text-anchor="middle">
+    <rect x="30"   y="660" width="150" height="50" rx="25" class="st"/><text x="105"  y="690">Ideas</text>
+    <rect x="215"  y="660" width="150" height="50" rx="25" class="st"/><text x="290"  y="690">Refining</text>
+    <rect x="400"  y="660" width="160" height="50" rx="25" class="st"/><text x="480"  y="683">Ready for</text><text x="480" y="700">approval</text>
+    <rect x="595"  y="660" width="150" height="50" rx="25" class="st"/><text x="670"  y="690">Approved</text>
+    <rect x="780"  y="660" width="150" height="50" rx="25" class="st"/><text x="855"  y="690">Building</text>
+    <rect x="965"  y="660" width="150" height="50" rx="25" class="st"/><text x="1040" y="690">Your QA</text>
+    <rect x="1150" y="660" width="150" height="50" rx="25" class="st"/><text x="1225" y="690">Done</text>
+    <rect x="780"  y="800" width="150" height="50" rx="25" class="st"/><text x="855"  y="823">Waiting</text><text x="855" y="840">for you</text>
+    <rect x="1150" y="800" width="150" height="50" rx="25" class="st"/><text x="1225" y="830">Stuck</text>
+  </g>
+
+  <g class="l" text-anchor="middle">
+    <line x1="180" y1="685" x2="213" y2="685" class="ln"/><text x="197" y="652">1</text>
+    <line x1="365" y1="685" x2="398" y2="685" class="ln"/><text x="382" y="652">1</text>
+    <line x1="560" y1="685" x2="593" y2="685" class="ln"/>
+    <line x1="745" y1="685" x2="778" y2="685" class="ln"/><text x="762" y="652">2</text>
+    <line x1="930" y1="685" x2="963" y2="685" class="ln"/><text x="947" y="652">4</text>
+    <line x1="1115" y1="685" x2="1148" y2="685" class="ln"/><text x="1132" y="652">3</text>
+  </g>
+
+  <!-- menneskets godkendelse -->
+  <rect x="505" y="725" width="150" height="26" rx="6" class="hum"/>
+  <text x="580" y="743" text-anchor="middle" class="l">mennesket godkender</text>
+  <line x1="577" y1="725" x2="577" y2="688" stroke="#c98a00" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+  <!-- ny kommentar -> Refine igen -->
+  <path d="M480,658 C480,605 290,605 290,656" class="ln"/>
+  <text x="385" y="600" text-anchor="middle" class="l">menneskets svar på spec'en → 1 kører igen</text>
+
+  <!-- merge -->
+  <text x="1132" y="634" text-anchor="middle" class="l">PR merget eller lukket</text>
+
+  <!-- Building -> Waiting for you -->
+  <line x1="855" y1="712" x2="855" y2="798" class="ln"/>
+  <text x="848" y="760" class="l" text-anchor="end">4 agenten spørger</text>
+  <!-- Waiting for you -> Approved -->
+  <path d="M780,825 L670,825 L670,712" class="ln"/>
+  <text x="725" y="845" text-anchor="middle" class="l">5 mennesket svarer</text>
+  <!-- Building -> Stuck -->
+  <path d="M905,712 L905,778 L1225,778 L1225,798" class="ln"/>
+  <text x="915" y="755" class="l" text-anchor="start">4 agenten giver op, ingen STATUS-linje,</text>
+  <text x="915" y="770" class="l" text-anchor="start">ingen commits, fejl eller over 30 min</text>
+
+  <text x="1225" y="868" text-anchor="middle" class="l">mennesket retter og sætter</text>
+  <text x="1225" y="883" text-anchor="middle" class="l">Approved igen, eller lukker</text>
+  <text x="30" y="885" class="s">Tallene på pilene er det n8n-workflow, der flytter opgaven. Kun mennesket godkender, svarer og merger.</text>
+</svg>
