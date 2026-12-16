@@ -46,6 +46,15 @@ def filter_by_store(offers: list[Offer], store_name: str) -> list[Offer]:
     return [offer for offer in offers if offer.store.casefold() == wanted]
 
 
+def find_offers_on_date(offers: list[Offer], target_date: date) -> list[Offer]:
+    """Returnerer de tilbud, der er gyldige på target_date.
+
+    Et tilbud er gyldigt, når valid_from <= target_date <= valid_to (inklusiv).
+    Rækkefølgen fra inputlisten bevares. Ingen gyldige tilbud giver en tom liste.
+    """
+    return [o for o in offers if o.valid_from <= target_date <= o.valid_to]
+
+
 def calculate_total_price(shopping_list: list[str], offers: list[Offer]) -> float:
     """Beregner den samlede pris for en indkøbsliste ud fra tilbuddene.
 
