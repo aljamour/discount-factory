@@ -46,6 +46,28 @@ def filter_by_store(offers: list[Offer], store_name: str) -> list[Offer]:
     return [offer for offer in offers if offer.store.casefold() == wanted]
 
 
+def calculate_total_price(shopping_list: list[str], offers: list[Offer]) -> float:
+    """Beregner den samlede pris for en indkøbsliste ud fra tilbuddene.
+
+    Produktnavne matches helt, men uanset store/små bogstaver. Har et produkt
+    flere tilbud, bruges den laveste pris. Står et produkt flere gange i
+    indkøbslisten, tælles det med hver gang. Produkter uden tilbud ignoreres.
+    Resultatet afrundes til to decimaler.
+    """
+    lowest: dict[str, Decimal] = {}
+    for offer in offers:
+        key = offer.product.casefold()
+        price = Decimal(str(offer.price))
+        if key not in lowest or price < lowest[key]:
+            lowest[key] = price
+
+    total = sum(
+        (lowest[name.casefold()] for name in shopping_list if name.casefold() in lowest),
+        Decimal("0"),
+    )
+    return round(float(total), 2)
+
+
 def load_offers(path=DEFAULT_OFFERS_PATH) -> list[Offer]:
     """Indlæser tilbud fra en JSON-fil og returnerer en liste af Offer-objekter.
 
