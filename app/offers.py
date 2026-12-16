@@ -77,6 +77,20 @@ def calculate_total_price(shopping_list: list[str], offers: list[Offer]) -> floa
     return round(float(total), 2)
 
 
+def calculate_total_price_on_date(
+    shopping_list: list[str], offers: list[Offer], target_date: date
+) -> float:
+    """Beregner den samlede pris kun med tilbud, der er gyldige på target_date.
+
+    Filtrerer først tilbuddene med find_offers_on_date og beregner derefter
+    prisen med calculate_total_price, så de samme regler gælder: navne matches
+    uanset store/små bogstaver, laveste pris bruges, og produkter uden et
+    gyldigt tilbud på datoen ignoreres. Resultatet afrundes til to decimaler.
+    """
+    valid_offers = find_offers_on_date(offers, target_date)
+    return calculate_total_price(shopping_list, valid_offers)
+
+
 def load_offers(path=DEFAULT_OFFERS_PATH) -> list[Offer]:
     """Indlæser tilbud fra en JSON-fil og returnerer en liste af Offer-objekter.
 
